@@ -137,18 +137,6 @@ class Trainer(object):
         start_time = time.time()
 
         self.epoch_losses = []
-        for _, batch in enumerate(training_data, 1):
-            self._fire_event(TrainingEvents.TRAINING_ITERATION_STARTED)
-
-            training_step_result = self._training_update_function(batch)
-            if training_step_result is not None:
-                self.training_history.append(training_step_result)
-
-            self.current_iteration += 1
-
-            self._fire_event(TrainingEvents.TRAINING_ITERATION_COMPLETED)
-            if self.should_terminate:
-                return
 
         time_taken = time.time() - start_time
         hours, mins, secs = _to_hours_mins_secs(time_taken)
