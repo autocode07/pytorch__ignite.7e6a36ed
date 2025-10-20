@@ -33,7 +33,7 @@ def _to_hours_mins_secs(time_taken):
     return hours, mins, secs
 
 
-class Trainer(object):
+class Trainer():
     """
     Generic trainer class.
 
