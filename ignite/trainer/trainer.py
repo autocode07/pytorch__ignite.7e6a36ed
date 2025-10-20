@@ -192,23 +192,6 @@ class Trainer(object):
         self.should_terminate = True
 
     def run(self, training_data, max_epochs=1):
-        """
-        Train the model, evaluate the validation set and update best parameters if the validation loss
-        improves.
-        In the event that the validation set is not run (or doesn't exist), the training loss is used
-        to update the best parameters.
-
-        Parameters
-        ----------
-        training_data : Iterable
-            Collection of training batches allowing repeated iteration (e.g., list or DataLoader)
-        max_epochs: int, optional
-            max epochs to train for [default=1]
-
-        Returns
-        -------
-        None
-        """
 
         try:
             self._logger.info("Training starting with max_epochs={}".format(max_epochs))
@@ -236,6 +219,23 @@ class Trainer(object):
             self._logger.error("Training is terminating due to exception: %s", str(e))
             self._fire_event(TrainingEvents.EXCEPTION_RAISED)
             raise e
+        """
+        Train the model, evaluate the validation set and update best parameters if the validation loss
+        improves.
+        In the event that the validation set is not run (or doesn't exist), the training loss is used
+        to update the best parameters.
+
+        Parameters
+        ----------
+        training_data : Iterable
+            Collection of training batches allowing repeated iteration (e.g., list or DataLoader)
+        max_epochs: int, optional
+            max epochs to train for [default=1]
+
+        Returns
+        -------
+        None
+        """
 
 
 def create_supervised(model, optimizer, loss_fn, cuda=False):
