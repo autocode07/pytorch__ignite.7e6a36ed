@@ -251,26 +251,40 @@ def create_supervised(model, optimizer, loss_fn, cuda=False):
     Returns:
         Trainer: a trainer instance with supervised update and inference functions
     """
-    def _prepare_batch(batch, volatile=False):
-        x, y = batch
-        if cuda:
-            x, y = x.cuda(), y.cuda()
-        return Variable(x, volatile=volatile), Variable(y, volatile=volatile)
-
-    def _update(batch):
+    
+    def training_update_function(batch):
         model.train()
         optimizer.zero_grad()
-        x, y = _prepare_batch(batch)
+        
+        x, y = batch
+        if cuda:
+            x = x.cuda()
+            y = y.cuda()
+        
+        x = Variable(x)
+        y = Variable(y)
+        
         y_pred = model(x)
         loss = loss_fn(y_pred, y)
         loss.backward()
         optimizer.step()
-        return loss.data.cpu()[0]
-
-    def _inference(batch):
+        
+        return loss.data[0] if hasattr(loss.data, '__getitem__') else loss.item()
+    
+    def validation_inference_function(batch):
         model.eval()
-        x, y = _prepare_batch(batch, volatile=True)
+        
+        x, y = batch
+        if cuda:
+            x = x.cuda()
+            y = y.cuda()
+        
+        x = Variable(x, volatile=True)
+        y = Variable(y, volatile=True)
+        
         y_pred = model(x)
-        return y_pred.data.cpu(), y.data.cpu()
-
-    return Trainer(_update, _inference)
+        loss = loss_fn(y_pred, y)
+        
+        return loss.data[0] if hasattr(loss.data, '__getitem__') else loss.item()
+    
+    return Trainer(training_update_function, validation_inference_function)
