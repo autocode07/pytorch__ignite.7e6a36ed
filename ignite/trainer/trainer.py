@@ -258,6 +258,7 @@ def create_supervised(model, optimizer, loss_fn, cuda=False):
         return Variable(x, volatile=volatile), Variable(y, volatile=volatile)
 
     def _update(batch):
+        """TODO: Implement this function"""
         model.train()
         optimizer.zero_grad()
         x, y = _prepare_batch(batch)
@@ -265,7 +266,7 @@ def create_supervised(model, optimizer, loss_fn, cuda=False):
         loss = loss_fn(y_pred, y)
         loss.backward()
         optimizer.step()
-        return loss.data.cpu()[0]
+        return loss.data.cpu()[0] if hasattr(loss.data, '__getitem__') else loss.data.cpu()
 
     def _inference(batch):
         model.eval()
