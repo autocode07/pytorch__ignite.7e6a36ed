@@ -157,32 +157,6 @@ class Trainer(object):
 
         self._fire_event(TrainingEvents.TRAINING_EPOCH_COMPLETED)
 
-    def validate(self, validation_data):
-        """ Evaluates the validation set"""
-        if self._validation_inference_function is None:
-            raise ValueError("Trainer must have a validation_inference_function in order to validate")
-
-        self.current_validation_iteration = 0
-        self._fire_event(TrainingEvents.VALIDATION_STARTING)
-        start_time = time.time()
-
-        for _, batch in enumerate(validation_data, 1):
-            self._fire_event(TrainingEvents.VALIDATION_ITERATION_STARTED)
-            validation_step_result = self._validation_inference_function(batch)
-            if validation_step_result is not None:
-                self.validation_history.append(validation_step_result)
-
-            self.current_validation_iteration += 1
-            self._fire_event(TrainingEvents.VALIDATION_ITERATION_COMPLETED)
-            if self.should_terminate:
-                break
-
-        time_taken = time.time() - start_time
-        hours, mins, secs = _to_hours_mins_secs(time_taken)
-        self._logger.info("Validation Complete. Time taken: %02d:%02d:%02d", hours, mins, secs)
-
-        self._fire_event(TrainingEvents.VALIDATION_COMPLETED)
-
     def terminate(self):
         """
         Sends terminate signal to trainer, so that training terminates after the current iteration
