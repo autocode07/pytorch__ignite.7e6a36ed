@@ -209,33 +209,34 @@ class Trainer(object):
         -------
         None
         """
-
+        self.max_epochs = max_epochs
+        self.should_terminate = False
+    
+        self._fire_event(TrainingEvents.TRAINING_STARTED)
+        start_time = time.time()
+    
         try:
-            self._logger.info("Training starting with max_epochs={}".format(max_epochs))
-
-            self.max_epochs = max_epochs
-
-            start_time = time.time()
-
-            self._fire_event(TrainingEvents.TRAINING_STARTED)
-            while self.current_epoch < max_epochs and not self.should_terminate:
+            for epoch in range(1, max_epochs + 1):
+                self.current_epoch = epoch
                 self._fire_event(TrainingEvents.EPOCH_STARTED)
+            
                 self._train_one_epoch(training_data)
+            
+                self._fire_event(TrainingEvents.EPOCH_COMPLETED)
+            
                 if self.should_terminate:
                     break
-
-                self._fire_event(TrainingEvents.EPOCH_COMPLETED)
-                self.current_epoch += 1
-
-            self._fire_event(TrainingEvents.TRAINING_COMPLETED)
-            time_taken = time.time() - start_time
-            mins, secs = divmod(time_taken, 60)
-            hours, mins = divmod(mins, 60)
-            self._logger.info("Training complete. Time taken %02d:%02d:%02d" % (hours, mins, secs))
-        except BaseException as e:
-            self._logger.error("Training is terminating due to exception: %s", str(e))
+                
+        except Exception as e:
+            self._logger.error("Exception raised during training: %s", e)
             self._fire_event(TrainingEvents.EXCEPTION_RAISED)
-            raise e
+            raise
+    
+        time_taken = time.time() - start_time
+        hours, mins, secs = _to_hours_mins_secs(time_taken)
+        self._logger.info("Training Complete. Time taken: %02d:%02d:%02d", hours, mins, secs)
+    
+        self._fire_event(TrainingEvents.TRAINING_COMPLETED)
 
 
 def create_supervised(model, optimizer, loss_fn, cuda=False):
